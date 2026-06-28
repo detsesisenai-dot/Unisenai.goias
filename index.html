@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foresight 2035 | UniSENAI Goiás</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js & Datalabels -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Design System - Estilo Apple */
+        :root {
+            --senai-blue: #0047BB;
+            --senai-blue-dark: #002266;
+            --bg-light: #F5F5F7;
+            --text-dark: #1D1D1F;
+            --text-gray: #86868B;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5 {
+            letter-spacing: -0.03em;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        
+        .text-senai { color: var(--senai-blue); }
+        .bg-senai { background-color: var(--senai-blue); color: #FFFFFF; } 
+
+        /* Cartões Base */
+        .apple-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .apple-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Image Cards com Overlay Seguro */
+        .image-card {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            background-size: cover;
+            background-position: center;
+        }
+        .image-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.7) 60%, rgba(0,0,0,0.95) 100%);
+            z-index: 1;
+        }
+
+        .image-card-content {
+            position: relative;
+            z-index: 10;
+            padding: 2.5rem;
+            width: 100%;
+        }
+
+        /* Navegação */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        /* Animações */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Botões Interativos (Insights Deep Dive) */
+        .insight-btn {
+            background: rgba(0, 71, 187, 0.05);
+            color: var(--senai-blue);
+            border-radius: 9999px;
+            padding: 0.6rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid rgba(0, 71, 187, 0.1);
+            margin-top: 1rem;
+        }
+        .insight-btn:hover {
+            background: rgba(0, 71, 187, 0.1);
+        }
+        .insight-btn.active {
+            background: var(--senai-blue);
+            color: #FFFFFF;
+        }
+        
+        .insight-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);
+            opacity: 0;
+        }
+        .insight-content.active {
+            max-height: 1200px;
+            opacity: 1;
+            transition: max-height 0.8s ease-in-out, opacity 0.8s ease-in-out;
+        }
+        .insight-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #FFFFFF;
+            border-left: 4px solid var(--senai-blue);
+            border-radius: 0 16px 16px 0;
+            font-size: 0.95rem;
+            color: #515154;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* Botões de Benchmarks (IES) */
+        .hei-btn {
+            padding: 0.5rem 1.25rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid #E5E5EA;
+            color: var(--text-gray);
+            background: #FFFFFF;
+        }
+        .hei-btn:hover {
+            border-color: var(--senai-blue);
+            color: var(--senai-blue);
+        }
+        .hei-btn.active {
+            background: var(--senai-blue);
+            color: #FFFFFF;
+            border-color: var(--senai-blue);
+            box-shadow: 0 4px 12px rgba(0, 71, 187, 0.3);
+        }
+
+        /* Interatividade Menu Lateral do Radar */
+        .skill-btn {
+            text-align: left;
+            padding: 1rem;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            background: rgba(0,0,0,0.02);
+            color: var(--text-gray);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .skill-btn:hover {
+            background: rgba(0, 71, 187, 0.05);
+            color: var(--senai-blue);
+        }
+        .skill-btn.active {
+            background: var(--senai-blue);
+            color: #FFFFFF;
+            box-shadow: 0 8px 20px rgba(0, 71, 187, 0.3);
+        }
+
+        /* Animação fade in */
+        .fade-in-content {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <nav class="fixed w-full top-0 z-50 glass-nav py-3">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex justify-between items-center">
+            <div class="text-xl font-bold tracking-tighter flex items-center gap-2 text-gray-900">
+                <i data-lucide="microscope" class="text-senai"></i>
+            </div>
+            
+            <div class="hidden lg:flex space-x-8 text-sm font-medium text-gray-500">
+                <a href="#cenarios" class="hover:text-senai transition">Cenários 2030</a>
+                <a href="#paradoxo" class="hover:text-senai transition">O Paradoxo</a>
+                <a href="#novo-basico" class="hover:text-senai transition">Educação 4.0</a>
+                <a href="#solucao" class="hover:text-senai transition font-bold text-gray-800">Projeto UniSENAI</a>
+            </div>
+
+            <div class="flex items-center">
+                <img src="https://i.postimg.cc/63CJFLKS/u-NISENAI-GO.png" alt="Logo UniSENAI GO" class="h-10 object-contain">
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section (Nova Capa Destacada e Texto Abaixo) -->
+    <section class="pt-32 pb-20 px-6 bg-white">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Imagem de Capa em Destaque -->
+            <div class="relative w-full h-[50vh] md:h-[65vh] rounded-[2rem] overflow-hidden shadow-2xl mb-12 group reveal">
+                <img src="https://i.postimg.cc/024CTgNN/Chat-GPT-Image-26-de-jun-de-2026-16-03-26-(1).png" alt="Capa Foresight UniSENAI" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-end p-8 md:p-12">
+                   <div class="text-white">
+                       <span class="bg-senai text-white px-3 py-1 rounded text-xs font-bold uppercase tracking-wider mb-3 inline-block shadow-md">Documento de Defesa Estratégica</span>
+                       <h2 class="text-3xl md:text-5xl font-bold mb-2">Arquitetura de Capacidades</h2>
+                       <p class="text-gray-200 md:text-lg">Estudo de Futuros | Educação Superior Industrial</p>
+                   </div>
+                </div>
+            </div>
+
+            <!-- Texto de Introdução Inicial -->
+            <div class="max-w-4xl mx-auto text-center reveal delay-100">
+                <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight text-gray-900">
+                    O futuro do trabalho muda mais rápido <br>
+                    <span class="text-senai">que os modelos de ensino.</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-10 font-light px-4">
+                    A questão já não é se Goiás precisa evoluir. É quem vai liderar essa mudança. Um mergulho estratégico em dados globais e nacionais para estruturar e atestar a viabilidade do <strong>Centro Universitário SENAI Goiás</strong>.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#cenarios" class="inline-flex justify-center items-center gap-2 bg-gray-900 text-white px-8 py-4 rounded-full font-semibold hover:bg-gray-800 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1">
+                        Acessar o Dossiê Estratégico <i data-lucide="arrow-down"></i>
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- Seção 1: Cenários 2030 (Matrix) -->
+    <section id="cenarios" class="py-24 px-6 bg-[#F5F5F7] border-t border-gray-200">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16 md:w-3/4 reveal">
+                <h2 class="text-4xl font-bold mb-4">1. Foresight Estratégico 2030</h2>
+                <p class="text-lg text-gray-500 mb-4">
+                    O futuro não é linear. O <em>Fórum Econômico Mundial (WEF)</em> projeta 4 cenários baseados no cruzamento entre o avanço da Inteligência Artificial e a prontidão (skills) da nossa força de trabalho.
+                </p>
+                <button class="insight-btn" onclick="toggleInsight('insight-matrix', this)">
+                    <i data-lucide="bar-chart-horizontal"></i> Aprofundar Análise de Cenários
+                </button>
+                <div id="insight-matrix" class="insight-content">
+                    <div class="insight-box">
+                        <strong>Insight Executivo:</strong> A China concentra 32,8% de seus diplomas em Engenharia; o Brasil apenas 11,8% (NSF, 2020). Se o Brasil continuar em inércia de qualificação (Cenários Inferiores da Matriz), entraremos na <strong>Era do Deslocamento</strong>: a automação global engolirá empregos básicos, enquanto a indústria local estagnará por falta de mão de obra complexa. O SENAI atua como o motor para forçar o ecossistema goiano para o quadrante superior direito (Progresso Turbinado).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Matriz 2x2 Interativa -->
+            <div class="relative w-full max-w-5xl mx-auto reveal bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
+                <!-- Eixos visuais background -->
+                <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-10">
+                    <div class="w-full h-1 bg-gray-900 absolute"></div>
+                    <div class="h-full w-1 bg-gray-900 absolute"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 grid-rows-2 gap-6 relative z-10">
+                    <!-- Q1 -->
+                    <div class="p-8 bg-blue-50/60 rounded-2xl border border-blue-100 hover:bg-blue-50 transition-colors group">
+                        <h4 class="font-bold text-senai text-xl mb-2 flex items-center gap-2">
+                            <i data-lucide="users" class="group-hover:scale-110 transition-transform"></i> Economia Co-piloto
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-3"><strong>IA Gradual + Alta Prontidão Humana</strong></p>
+                        <p class="text-sm text-gray-500">A IA atua como ferramenta que amplia as capacidades. Equipes híbridas (humano + máquina) redesenham as cadeias de valor com segurança e produtividade otimizada.</p>
+                    </div>
+                    <!-- Q2 -->
+                    <div class="p-8 bg-green-50/60 rounded-2xl border border-green-100 hover:bg-green-50 transition-colors group shadow-[0_0_20px_rgba(0,200,83,0.1)]">
+                        <h4 class="font-bold text-green-700 text-xl mb-2 flex items-center gap-2">
+                            <i data-lucide="rocket" class="group-hover:translate-y(-2px) group-hover:translate-x(2px) transition-transform"></i> Progresso Turbinado
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-3"><strong>IA Exponencial + Alta Prontidão Humana</strong></p>
+                        <p class="text-sm text-gray-500">A produtividade dispara. A inovação gera novos mercados (Bioeconomia, Transição Energética). O domínio tecnológico atrai pesados investimentos globais para o território.</p>
+                    </div>
+                    <!-- Q3 -->
+                    <div class="p-8 bg-gray-100/60 rounded-2xl border border-gray-200 hover:bg-gray-100 transition-colors group">
+                        <h4 class="font-bold text-gray-700 text-xl mb-2 flex items-center gap-2">
+                            <i data-lucide="trending-down" class="group-hover:scale-95 transition-transform"></i> Progresso Estagnado
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-3"><strong>IA Gradual + Baixa Prontidão Humana</strong></p>
+                        <p class="text-sm text-gray-500">Faltam competências críticas no mercado (apagão de talentos). Os ganhos de eficiência ficam retidos em poucas corporações e a desigualdade produtiva cresce.</p>
+                    </div>
+                    <!-- Q4 -->
+                    <div class="p-8 bg-red-50/60 rounded-2xl border border-red-100 hover:bg-red-50 transition-colors group">
+                        <h4 class="font-bold text-red-700 text-xl mb-2 flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="group-hover:animate-pulse"></i> Era do Deslocamento
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-3"><strong>IA Exponencial + Baixa Prontidão Humana</strong></p>
+                        <p class="text-sm text-gray-500">O pior cenário. A automação global engole empregos operacionais muito mais rápido do que a capacidade do país de requalificar seu povo. A desindustrialização acelera.</p>
+                    </div>
+                </div>
+
+                <!-- Labels dos Eixos (Desktop only para manter limpo) -->
+                <div class="hidden md:block absolute -top-4 left-1/2 -translate-x-1/2 text-xs font-bold text-gray-400 uppercase tracking-widest bg-white px-3">Avanço Exponencial da IA</div>
+                <div class="hidden md:block absolute top-1/2 -left-8 -translate-y-1/2 -rotate-90 text-xs font-bold text-gray-400 uppercase tracking-widest bg-white px-3">Alta Prontidão de Talentos</div>
+            </div>
+
+            <div class="mt-12 text-center max-w-3xl mx-auto reveal">
+                <p class="text-white font-medium text-lg bg-senai py-5 px-8 rounded-2xl shadow-lg">
+                    <i data-lucide="check-circle" class="inline mb-1 mr-1 text-white"></i>
+                    <strong>O Veredito:</strong> Em qualquer cenário futuro, a requalificação rápida e a educação superior visceralmente conectada à indústria são a única resposta defensiva e ofensiva possível para Goiás.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção 2: O Paradoxo Brasileiro -->
+    <section id="paradoxo" class="py-24 px-6 bg-[#1D1D1F] text-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-12 md:w-3/4 reveal">
+                <h2 class="text-4xl font-bold mb-4 text-white">2. O Paradoxo da Formação no Brasil</h2>
+                <p class="text-lg text-gray-400 mb-6">
+                    As dores do mercado (mismatch de oferta e escassez de talentos) contrastam dolorosamente com as oportunidades gigantescas de reindustrialização do país.
+                </p>
+                <button class="insight-btn !text-blue-400 !border-blue-900 hover:!bg-blue-900/30" onclick="toggleInsight('insight-paradoxo', this)">
+                    <i data-lucide="target"></i> Diagnóstico Estratégico (Semesp / INEP)
+                </button>
+                <div id="insight-paradoxo" class="insight-content">
+                    <div class="insight-box !bg-gray-800 !text-gray-300 !border-blue-500 !shadow-none">
+                        <strong>A Conta Não Fecha:</strong> O Brasil formou 95.600 engenheiros em 2023, uma queda abrupta de 25,8% ante o pico de 2018. Enquanto isso, o déficit anual projetado pela Consultoria Quatre ultrapassa 75 mil novos postos. O motivo principal não é falta de interesse inicial, mas um <strong>sistema educacional que atua como filtro punitivo</strong>: mais de 60% dos estudantes de engenharias na rede privada evadem. O currículo longo (5 anos) e puramente teórico gera insegurança financeira e desmotivação crônica.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Big Numbers Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+                <div class="apple-card !bg-gray-800 !border-gray-700 p-6 text-center reveal border-b-4 border-b-red-500">
+                    <div class="text-4xl font-bold text-white mb-2">14 Mi</div>
+                    <div class="text-xs font-bold tracking-widest text-red-400 uppercase mb-2">Profissionais até 2027</div>
+                    <p class="text-xs text-gray-400">Precisarão ser qualificados no Brasil (CNI).</p>
+                </div>
+                <div class="apple-card !bg-gray-800 !border-gray-700 p-6 text-center reveal delay-100 border-b-4 border-b-gray-400">
+                    <div class="text-4xl font-bold text-white mb-2">95.600</div>
+                    <div class="text-xs font-bold tracking-widest text-gray-400 uppercase mb-2">Concluintes Eng. (2023)</div>
+                    <p class="text-xs text-gray-400">Curva em queda (perda de >25% desde 2018).</p>
+                </div>
+                <div class="apple-card !bg-gray-800 !border-gray-700 p-6 text-center reveal delay-200 border-b-4 border-b-orange-400">
+                    <div class="text-4xl font-bold text-white mb-2">> 60%</div>
+                    <div class="text-xs font-bold tracking-widest text-orange-400 uppercase mb-2">Taxa de Evasão</div>
+                    <p class="text-xs text-gray-400">O sistema tradicional atua como filtro punitivo.</p>
+                </div>
+                <div class="apple-card !bg-gray-800 !border-gray-700 p-6 text-center reveal delay-300 border-b-4 border-b-blue-400">
+                    <div class="text-4xl font-bold text-white mb-2">49,2%</div>
+                    <div class="text-xs font-bold tracking-widest text-blue-400 uppercase mb-2">Matrículas EAD</div>
+                    <p class="text-xs text-gray-400">Alunos buscam flexibilidade e menor custo.</p>
+                </div>
+            </div>
+
+            <!-- O Abandono vs Oportunidade GO -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch reveal">
+                <!-- Causas da Evasão -->
+                <div class="bg-gray-800/50 p-8 lg:p-12 rounded-3xl border border-gray-700 flex flex-col justify-center">
+                    <h3 class="text-3xl font-bold mb-6 text-white">Anatomia do Abandono</h3>
+                    <p class="text-gray-400 mb-8 text-sm">Apenas 12% dos jovens querem engenharia. Os que entram, evadem por 3 falhas críticas do modelo convencional:</p>
+                    <ul class="space-y-6">
+                        <li class="flex gap-4">
+                            <i data-lucide="calculator" class="text-red-400 w-8 h-8 shrink-0 mt-1 bg-red-400/10 p-1.5 rounded-lg border border-red-400/20"></i>
+                            <div>
+                                <h4 class="font-bold text-white text-lg">40% - A Barreira das Exatas Puras</h4>
+                                <p class="text-sm text-gray-400 mt-1">O ciclo básico de cálculo abstrato, sem nivelamento adequado, massacra a base fraca oriunda do ensino médio.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4">
+                            <i data-lucide="unlink" class="text-orange-400 w-8 h-8 shrink-0 mt-1 bg-orange-400/10 p-1.5 rounded-lg border border-orange-400/20"></i>
+                            <div>
+                                <h4 class="font-bold text-white text-lg">25% - Sem Prática (Falta de PBL)</h4>
+                                <p class="text-sm text-gray-400 mt-1">A teoria alienada da realidade produtiva gera perda de propósito. O aluno não "põe a mão na massa" cedo.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4">
+                            <i data-lucide="wallet" class="text-blue-400 w-8 h-8 shrink-0 mt-1 bg-blue-400/10 p-1.5 rounded-lg border border-blue-400/20"></i>
+                            <div>
+                                <h4 class="font-bold text-white text-lg">20% - Insegurança Financeira</h4>
+                                <p class="text-sm text-gray-400 mt-1">Graduações engessadas de 5 anos impedem que o aluno obtenha certificações rápidas (Microcredenciais) para garantir sua empregabilidade enquanto estuda.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Image Card Goiás -->
+                <div class="image-card p-10 shadow-2xl border border-gray-700" style="background-image: url('https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=1000&q=80');">
+                    <div class="image-card-content text-white !p-0">
+                        <span class="bg-senai text-white px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider mb-4 inline-block shadow-lg">A Janela Goiana</span>
+                        <h3 class="text-4xl font-bold mb-3">+84,8% em Construção e +4,8% PIB</h3>
+                        <p class="text-gray-200 text-sm leading-relaxed mb-4">
+                            Goiás cresce acima da média nacional. 
+                        </p>
+                        <p class="text-gray-200 text-sm leading-relaxed font-semibold">
+                            Se o mercado anseia por formação hiper-aplicada no Agro-Tech, Logística Multimodal, Polo Farmacoquímico (DAIA) e Sucroenergético, as engenharias genéricas de sala de aula nunca darão conta da demanda.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção 3: Educação 4.0 & Benchmarks -->
+    <section id="novo-basico" class="py-24 px-6 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16 md:w-3/4 reveal">
+                <h2 class="text-4xl font-bold mb-4 text-gray-900">3. A Revolução Metodológica (Educação 4.0)</h2>
+                <p class="text-lg text-gray-500 mb-6">
+                    O Relatório <em>"Futuro do Ensino Superior" (FGV Hub)</em> atesta: o engenheiro moderno não é um calculista passivo, é um <strong>arquiteto de sistemas, IA e sustentabilidade</strong>. A inovação pedagógica é critério inegociável de sobrevivência.
+                </p>
+                <button class="insight-btn" onclick="toggleInsight('insight-fgv', this)">
+                    <i data-lucide="book-open-check"></i> Abrir Resumo Executivo FGV
+                </button>
+                <div id="insight-fgv" class="insight-content">
+                    <div class="insight-box">
+                        <strong>Súmula FGV (2026):</strong> As instituições tradicionais estão ameaçadas pela "desinstitucionalização" do ensino. As melhores universidades globais (Harvard, Oxford, MIT) migraram para o <strong>Processo sobre Produto</strong> — não focam mais se o TCC "foi feito sem IA", mas em como o aluno utilizou a IA e os dados para orquestrar uma solução inédita. Além disso, as <em>Microcredenciais Flexíveis</em> (mercado de US$ 74 Bi) assumiram protagonismo, permitindo que o aluno comprove hard-skills para a indústria antes mesmo de se formar.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interatividade: Benchmarks Globais -->
+            <div class="apple-card p-8 lg:p-12 mb-16 bg-gray-50/50 reveal border border-gray-200">
+                <div class="flex flex-col lg:flex-row items-center justify-between mb-8 gap-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                            <i data-lucide="globe-2" class="text-senai"></i> Benchmarks Globais
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1">Como as maiores IES do mundo operam as práticas que chancelam o modelo UniSENAI.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 justify-center lg:justify-end">
+                        <button class="hei-btn active" onclick="updateHEI('mit', this)">MIT</button>
+                        <button class="hei-btn" onclick="updateHEI('oxford', this)">Oxford</button>
+                        <button class="hei-btn" onclick="updateHEI('stanford', this)">Stanford</button>
+                        <button class="hei-btn" onclick="updateHEI('tsinghua', this)">Tsinghua</button>
+                    </div>
+                </div>
+
+                <div id="hei-panel" class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-8 items-start fade-in-content">
+                    <div class="md:w-1/2">
+                        <span class="text-xs font-bold text-gray-400 uppercase tracking-widest block mb-2">Prática de Referência Mundial</span>
+                        <h4 id="hei-title" class="text-2xl font-bold text-gray-900 mb-4">Massachusetts Institute of Technology (MIT)</h4>
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 mb-4">
+                            <strong id="hei-practice" class="text-sm text-gray-900 block mb-1">Office of Experiential Learning & MIT Horizon:</strong>
+                            <p id="hei-desc" class="text-sm text-gray-600">O MIT atua sob o lema 'Mens et Manus' (Mente e Mão), transferindo a aprendizagem da sala de aula para startups e laboratórios aplicados. O MIT Horizon provê capacitação contínua em tecnologias emergentes direto para o mercado corporativo.</p>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 bg-blue-50/50 p-6 rounded-2xl border border-blue-100">
+                        <span class="text-xs font-bold text-senai uppercase tracking-widest block mb-2 flex items-center gap-2">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Adaptação UniSENAI Goiás
+                        </span>
+                        <p id="hei-unisenai" class="text-gray-800 font-medium leading-relaxed">
+                            No UniSENAI, isso se traduz nos Institutos SENAI de Tecnologia (ISTs) operando como verdadeiras <strong>'Residências Tecnológicas'</strong>. O aluno atua em problemas reais da indústria goiana (PBL) desde o 1º semestre, integrando a inovação corporativa ao ganho de créditos acadêmicos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE RADAR SECTION -->
+            <div class="apple-card p-6 md:p-10 reveal border border-gray-200 flex flex-col lg:flex-row gap-10 items-stretch bg-white">
+                <!-- Left: Interactive Menu -->
+                <div class="lg:w-1/3 flex flex-col gap-3 justify-center">
+                    <h3 class="text-3xl font-bold mb-2 text-gray-900">Mapeamento de Skills</h3>
+                    <p class="text-sm text-gray-500 mb-6">Selecione o eixo de competência para visualizar a análise:</p>
+                    
+                    <button class="skill-btn active" onclick="updateAnalysis('pbl', this)">
+                        <i data-lucide="hammer" class="w-5 h-5"></i> Design Prático (PBL)
+                    </button>
+                    <button class="skill-btn" onclick="updateAnalysis('ia', this)">
+                        <i data-lucide="bot" class="w-5 h-5"></i> Literacia IA & Dados
+                    </button>
+                    <button class="skill-btn" onclick="updateAnalysis('esg', this)">
+                        <i data-lucide="leaf" class="w-5 h-5"></i> Sustentabilidade ESG
+                    </button>
+                    <button class="skill-btn" onclick="updateAnalysis('ciber', this)">
+                        <i data-lucide="network" class="w-5 h-5"></i> Integração Ciberfísica
+                    </button>
+                    <button class="skill-btn" onclick="updateAnalysis('soft', this)">
+                        <i data-lucide="users" class="w-5 h-5"></i> Soft Skills / Gestão
+                    </button>
+                    <button class="skill-btn" onclick="updateAnalysis('teoria', this)">
+                        <i data-lucide="book-x" class="w-5 h-5 text-red-400"></i> Teoria Isolada
+                    </button>
+                </div>
+
+                <!-- Center: The Chart -->
+                <div class="lg:w-1/3 chart-container flex items-center justify-center p-2">
+                    <canvas id="skillsRadar"></canvas>
+                </div>
+
+                <!-- Right: Detailed Analysis Panel -->
+                <div class="lg:w-1/3 bg-gray-50 rounded-3xl p-8 border border-gray-100 flex flex-col justify-center">
+                    <div id="analysis-panel" class="fade-in-content">
+                        <div class="w-12 h-12 bg-white text-senai rounded-xl flex items-center justify-center mb-5 shadow-sm border border-gray-200" id="analysis-icon">
+                            <i data-lucide="hammer"></i>
+                        </div>
+                        <h4 id="analysis-title" class="text-xl font-bold text-gray-900 mb-3">Design Prático (PBL)</h4>
+                        <p id="analysis-text" class="text-sm text-gray-600 leading-relaxed">
+                            <strong>Problem-Based Learning:</strong> A teoria é ensinada por meio da resolução de problemas reais da indústria. O aluno deixa de decorar fórmulas e passa a aplicar cálculo e física na criação de processos desde o primeiro semestre, eliminando a abstração punitiva que gera a evasão.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção 4: A Solução & Execução (UniSENAI + ODS) -->
+    <section id="solucao" class="py-24 px-6 bg-gradient-to-br from-[#0047BB] to-[#002266] text-white relative overflow-hidden">
+        
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-20 reveal">
+                <div class="inline-flex items-center justify-center p-4 bg-white/10 rounded-full mb-6 backdrop-blur-md border border-white/20">
+                    <img src="https://i.postimg.cc/63CJFLKS/u-NISENAI-GO.png" alt="Logo UniSENAI GO" class="h-10 object-contain filter brightness-0 invert">
+                </div>
+                <h2 class="text-5xl md:text-6xl font-bold mb-6 text-white">Da Visão à Execução</h2>
+                <p class="text-xl text-blue-100 max-w-4xl mx-auto font-light leading-relaxed">
+                    A marca e a capilaridade produtiva do Sistema FIEG formam uma vantagem competitiva inatingível para faculdades isoladas. O UniSENAI integra talentos, Indústria 4.0 e ESG em um único ecossistema orgânico.
+                </p>
+            </div>
+
+            <!-- Imagem Heróica do Campus -->
+            <div class="image-card mb-20 reveal border-4 border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]" style="background-image: url('https://i.postimg.cc/GmRQjFg8/Chat-GPT-Image-26-de-jun-de-2026-16-03-27-(4).png');">
+                <div class="image-card-content p-8 md:p-12">
+                    <span class="bg-blue-500/80 text-white px-3 py-1 rounded text-xs font-bold uppercase tracking-wider mb-3 inline-block backdrop-blur-sm border border-blue-400">Hub Físico & Digital</span>
+                    <h3 class="text-4xl font-bold mb-3 text-white">Simbiose Indústria-Academia</h3>
+                    <p class="text-gray-200 text-lg max-w-2xl font-light">
+                        Os Institutos SENAI operam como a extensão da sala de aula. Ensino imerso em maquinário avançado, dados em tempo real e demandas diretas do parque fabril goiano.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Os 6 Pilares (Resumo) e ODS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20 items-stretch">
+                <!-- Pilares Institutionais -->
+                <div class="lg:col-span-7 bg-white/5 backdrop-blur-xl border border-white/10 p-10 rounded-3xl reveal flex flex-col justify-center shadow-xl">
+                    <h3 class="text-3xl font-bold mb-8 text-white">Por que um Centro Universitário?</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <i data-lucide="scale" class="text-blue-300 w-5 h-5"></i>
+                                <h4 class="font-bold text-white text-lg">1. Autonomia Regulatória</h4>
+                            </div>
+                            <p class="text-sm text-blue-100/80 mt-1 leading-relaxed">Poder institucional via MEC para criar, adaptar e extinguir cursos na velocidade que o mercado regional exige, sem burocracias engessantes.</p>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <i data-lucide="infinity" class="text-blue-300 w-5 h-5"></i>
+                                <h4 class="font-bold text-white text-lg">2. Lifelong Learning</h4>
+                            </div>
+                            <p class="text-sm text-blue-100/80 mt-1 leading-relaxed">Construção de uma esteira orgânica de receita e retenção: o aluno flui do Técnico, garante Microcredenciais, gradua-se Bacharel e avança na Pós-graduação.</p>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <i data-lucide="briefcase" class="text-blue-300 w-5 h-5"></i>
+                                <h4 class="font-bold text-white text-lg">3. Empregabilidade Core</h4>
+                            </div>
+                            <p class="text-sm text-blue-100/80 mt-1 leading-relaxed">A carreira profissional deixa de ser um resultado colateral e vira o produto principal. O UniSENAI atua como o curador de talentos do Sistema FIEG.</p>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <i data-lucide="flask-conical" class="text-blue-300 w-5 h-5"></i>
+                                <h4 class="font-bold text-white text-lg">4. P&D Aplicado</h4>
+                            </div>
+                            <p class="text-sm text-blue-100/80 mt-1 leading-relaxed">Fomento robusto de pesquisa e inovação (Extensão Universitária) resolvendo gargalos reais de produtividade das empresas locais.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ODS Alinhamento -->
+                <div class="lg:col-span-5 bg-blue-900/50 backdrop-blur-xl border border-blue-400/30 p-10 rounded-3xl reveal delay-100 flex flex-col justify-center shadow-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i data-lucide="globe" class="text-white w-8 h-8"></i>
+                        <h3 class="text-2xl font-bold text-white">Alinhamento ESG (ONU)</h3>
+                    </div>
+                    <p class="text-sm text-blue-100 mb-8 font-light leading-relaxed">
+                        A tese de impacto do UniSENAI não é apenas econômica, é sistêmica. A instituição chancela as métricas ESG do Estado de Goiás atendendo frontalmente à Agenda 2030:
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="bg-[#C5192D] text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-2"><i data-lucide="book-open" class="w-3 h-3"></i> ODS 4: Educação</span>
+                        <span class="bg-[#A21942] text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-2"><i data-lucide="trending-up" class="w-3 h-3"></i> ODS 8: Emprego e Crec.</span>
+                        <span class="bg-[#FD6925] text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-2"><i data-lucide="factory" class="w-3 h-3"></i> ODS 9: Inovação</span>
+                        <span class="bg-[#DD1367] text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-2"><i data-lucide="users" class="w-3 h-3"></i> ODS 10: Desigualdades</span>
+                        <span class="bg-[#BF8B2E] text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-2"><i data-lucide="recycle" class="w-3 h-3"></i> ODS 12: Consumo Resp.</span>
+                        <span class="bg-[#19486A] text-white px-4 py-2 rounded-lg text-xs font-bold shadow-md flex items-center gap-2"><i data-lucide="handshake" class="w-3 h-3"></i> ODS 17: Parcerias</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rota de Execução -->
+            <div class="bg-white text-gray-900 rounded-3xl p-10 lg:p-14 reveal shadow-2xl">
+                <div class="text-center mb-10">
+                    <h3 class="text-3xl font-bold text-gray-900">Rota Sugerida (2026-2030)</h3>
+                    <p class="text-gray-500 mt-2">Os filtros de decisão para transformar o conceito em operação.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                    <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 relative shadow-sm">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-senai text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">1</div>
+                        <h4 class="font-bold mb-2 mt-2">Diagnóstico</h4>
+                        <p class="text-xs text-gray-500">Mapear demandas corporativas, vocações regionais e públicos prioritários.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 relative shadow-sm">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-senai text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">2</div>
+                        <h4 class="font-bold mb-2 mt-2">Desenho do Portfólio</h4>
+                        <p class="text-xs text-gray-500">Estruturar cursos, trilhas híbridas, extensões e microcredenciais ágeis.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 relative shadow-sm">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-senai text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">3</div>
+                        <h4 class="font-bold mb-2 mt-2">Ecossistema</h4>
+                        <p class="text-xs text-gray-500">Implantar hubs de carreira, inovação, literacia em IA e apoio à permanência.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 relative shadow-sm">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-senai text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">4</div>
+                        <h4 class="font-bold mb-2 mt-2">Escala</h4>
+                        <p class="text-xs text-gray-500">Monitorar KPIs, atestar viabilidade econômico-financeira e expandir.</p>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button class="bg-senai text-white px-8 py-4 rounded-full font-bold shadow-[0_8px_20px_rgba(0,71,187,0.3)] hover:shadow-[0_12px_25px_rgba(0,71,187,0.4)] hover:bg-blue-800 transition transform hover:-translate-y-1 flex items-center justify-center gap-2 mx-auto">
+                        <i data-lucide="check-circle-2"></i> Validar Estruturação do Projeto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Corporativo -->
+    <footer class="bg-white border-t border-gray-200 py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-8">
+            <div class="flex-1">
+                <div class="flex items-center gap-2 font-bold text-gray-800 mb-4">
+                    <i data-lucide="shield-check" class="text-green-600"></i>
+                    Documento de Inteligência
+                </div>
+                <p class="text-xs text-gray-500 max-w-lg leading-relaxed">
+                    Tese subsidiada por dados oficiais: Relatório FGV Hub (Futuro do Ensino 2026), Mapa do Trabalho Industrial CNI/SENAI (2025-2027), Stanford HAI AI Index, INEP e Fórum Econômico Mundial (WEF).
+                </p>
+            </div>
+            
+            <div class="flex-1 md:text-right">
+                <h5 class="text-sm font-bold text-gray-900 mb-3">Governança do Projeto</h5>
+                <ul class="text-xs text-gray-500 space-y-2">
+                    <li><strong>Presidente FIEG:</strong> André Luiz Baptista Lins Rocha</li>
+                    <li><strong>Gerente Educação Profissional SENAI:</strong> Osvair Almeida Matos</li>
+                    <li><strong>Gerente Educação Básica SESI:</strong> Diego Freire Vieira</li>
+                    <li><strong>Gerente Tecnologia e Inovação SENAI:</strong> Rolando Vargas Vallejos</li>
+                </ul>
+                <div class="mt-6 text-gray-400 text-xs">
+                    &copy; 2026 UniSENAI Goiás • Uso Estratégico
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts de Interatividade e Chart.js -->
+    <script>
+        // Inicializa Ícones Lucide
+        lucide.createIcons();
+
+        // Registra Datalabels globalmente no Chart.js
+        Chart.register(ChartDataLabels);
+
+        // Animação de entrada no Scroll
+        document.addEventListener('DOMContentLoaded', () => {
+            const reveals = document.querySelectorAll('.reveal');
+            const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+            reveals.forEach(reveal => revealOnScroll.observe(reveal));
+            
+            // Inicializa gráficos
+            renderCharts();
+        });
+
+        // ==========================================
+        // Lógica de Toggle para Insights Globais
+        // ==========================================
+        function toggleInsight(id, buttonEl) {
+            const content = document.getElementById(id);
+            const isClosing = content.classList.contains('active');
+            
+            if (!isClosing) {
+                content.classList.add('active');
+                buttonEl.classList.add('active');
+                buttonEl.innerHTML = buttonEl.innerHTML.replace('Abrir', 'Fechar');
+            } else {
+                content.classList.remove('active');
+                buttonEl.classList.remove('active');
+                buttonEl.innerHTML = buttonEl.innerHTML.replace('Fechar', 'Abrir');
+            }
+        }
+
+        // ==========================================
+        // DADOS E LÓGICA DO MENU HEI (Benchmarks)
+        // ==========================================
+        const heiData = {
+            mit: {
+                title: "Massachusetts Institute of Technology (MIT)",
+                practice: "Office of Experiential Learning & MIT Horizon",
+                desc: "Atuando sob o lema 'Mens et Manus' (Mente e Mão), o MIT transfere a aprendizagem massiva da sala para startups e laboratórios aplicados. O MIT Horizon provê capacitação contínua (Microcredenciais) em tecnologias emergentes direto para o mercado.",
+                unisenai: "No UniSENAI Goiás, isso se traduz nos Institutos SENAI de Tecnologia (ISTs) operando como <strong>'Residências Tecnológicas'</strong>. O aluno atua resolvendo gargalos reais da indústria local desde o 1º semestre."
+            },
+            oxford: {
+                title: "University of Oxford",
+                practice: "Knowledge Exchange Framework (KEF)",
+                desc: "Oxford estrutura a educação focada no intercâmbio de conhecimento e no desenvolvimento regional. O aprendizado acadêmico deve obrigatoriamente gerar impacto comunitário (Spin-outs, soluções para a transição Net-Zero local).",
+                unisenai: "O UniSENAI espelha essa missão ao acoplar seu P&D diretamente ao parque fabril (ex: Polo Farmacoquímico do DAIA). A universidade age como o vetor de transferência tecnológica (Knowledge Exchange) da FIEG."
+            },
+            stanford: {
+                title: "Stanford University",
+                practice: "Sustainability Data Hub & ePluribus",
+                desc: "Stanford integra a sustentabilidade de forma radical usando o próprio campus como laboratório vivo de eficiência. Promove a literacia digital e o diálogo construtivo para formar cidadãos engajados.",
+                unisenai: "O currículo do UniSENAI incorpora ESG (Descarbonização, Eficiência Energética) não como matéria eletiva, mas como o <strong>core de projeto</strong> de todos os cursos, amparado pelos ODS da ONU."
+            },
+            tsinghua: {
+                title: "Tsinghua University (China)",
+                practice: "Plataforma Innovation+ & AI Hub",
+                desc: "A principal força formadora de engenheiros da Ásia funde a universidade a governos e investidores em estágios iniciais de projetos, e obriga a fluência em Inteligência Artificial para todos os estudantes.",
+                unisenai: "Adotaremos o currículo <strong>'AI-First'</strong> (recomendado pela FGV). O futuro engenheiro goiano não apenas fará cálculos manuais, ele auditará e validará projetos usando Machine Learning e Automação."
+            }
+        };
+
+        function updateHEI(key, btnEl) {
+            document.querySelectorAll('.hei-btn').forEach(btn => btn.classList.remove('active'));
+            btnEl.classList.add('active');
+
+            const data = heiData[key];
+            const panel = document.getElementById('hei-panel');
+            
+            panel.classList.remove('fade-in-content');
+            
+            setTimeout(() => {
+                document.getElementById('hei-title').innerText = data.title;
+                document.getElementById('hei-practice').innerText = data.practice;
+                document.getElementById('hei-desc').innerHTML = data.desc;
+                document.getElementById('hei-unisenai').innerHTML = data.unisenai;
+                panel.classList.add('fade-in-content');
+            }, 50);
+        }
+
+        // ==========================================
+        // DADOS E LÓGICA DO MENU DO RADAR (SEÇÃO 3)
+        // ==========================================
+        const skillsData = {
+            pbl: {
+                title: "Design Prático (PBL)",
+                icon: "hammer",
+                text: "<strong>Problem-Based Learning:</strong> A teoria é ensinada pela resolução de problemas reais da indústria. O aluno deixa de memorizar fórmulas abstratas para aplicá-las na criação de protótipos e processos, combatendo a principal causa de evasão do ciclo básico."
+            },
+            ia: {
+                title: "Literacia em IA & Dados",
+                icon: "bot",
+                text: "<strong>O Engenheiro Reconfigurado:</strong> A IA generativa e algoritmos preditivos assumem cálculos massivos. O papel do engenheiro muda radicalmente para o de curador técnico, analisando incertezas e garantindo integridade de sistemas ciberfísicos (FGV Hub)."
+            },
+            esg: {
+                title: "Sustentabilidade ESG",
+                icon: "leaf",
+                text: "<strong>Critério de Existência:</strong> Transição energética, economia circular e impacto ambiental deixam o status de 'disciplinas periféricas' para formarem o núcleo do design industrial moderno."
+            },
+            ciber: {
+                title: "Integração Ciberfísica",
+                icon: "network",
+                text: "<strong>O Perfil Híbrido:</strong> O limite entre as engenharias clássicas cai. É imperativo que profissionais mecânicos ou elétricos dominem IoT, Gêmeos Digitais, Computação em Nuvem e Segurança de Automação (OT)."
+            },
+            soft: {
+                title: "Soft Skills / Liderança",
+                icon: "users",
+                text: "<strong>O Fator Humano:</strong> Em um mercado onde a IA gera código e plantas técnicas, competências como pensamento crítico não-linear, negociação e empatia tornam-se inegociáveis para a evolução na carreira (WEF)."
+            },
+            teoria: {
+                title: "A Ruptura: Teoria Isolada",
+                icon: "book-x",
+                text: "<strong>O Fim do Passivismo:</strong> A avaliação baseada estritamente na memorização faliu e afasta o estudante da Geração Z. As instituições de ponta avaliam o 'processo e a crítica' no uso das ferramentas, não o 'produto final' isolado."
+            }
+        };
+
+        function updateAnalysis(key, btnEl) {
+            document.querySelectorAll('.skill-btn').forEach(btn => btn.classList.remove('active'));
+            btnEl.classList.add('active');
+
+            const data = skillsData[key];
+            const panel = document.getElementById('analysis-panel');
+            const iconDiv = document.getElementById('analysis-icon');
+            
+            panel.classList.remove('fade-in-content');
+            
+            setTimeout(() => {
+                iconDiv.innerHTML = `<i data-lucide="${data.icon}"></i>`;
+                document.getElementById('analysis-title').innerText = data.title;
+                document.getElementById('analysis-text').innerHTML = data.text;
+                lucide.createIcons();
+                panel.classList.add('fade-in-content');
+            }, 50);
+        }
+
+        // ==========================================
+        // Renderização dos Gráficos com Chart.js
+        // ==========================================
+        function renderCharts() {
+            Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif';
+            Chart.defaults.color = '#86868B';
+            Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(29, 29, 31, 0.9)';
+            Chart.defaults.plugins.tooltip.padding = 12;
+            Chart.defaults.plugins.tooltip.cornerRadius = 8;
+            Chart.defaults.plugins.tooltip.titleFont = { size: 14, weight: '600' };
+
+            // 1. Gráfico Volume Global
+            const globalChartEl = document.getElementById('globalChart');
+            if (globalChartEl) {
+                const ctxGlobal = globalChartEl.getContext('2d');
+                new Chart(ctxGlobal, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Índia', 'China', 'EUA', 'Brasil'],
+                        datasets: [{
+                            data: [2.47, 1.98, 0.90, 0.30],
+                            backgroundColor: ['#FF9500', '#FF3B30', '#5AC8FA', '#0047BB'],
+                            borderRadius: 8,
+                            barThickness: 50
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                color: '#FFFFFF',
+                                font: { weight: 'bold', size: 14 },
+                                anchor: 'end',
+                                align: 'bottom',
+                                offset: 6,
+                                formatter: (value) => value + ' mi'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(0,0,0,0.03)', drawBorder: false },
+                                border: { display: false },
+                                ticks: { display: false }
+                            },
+                            x: {
+                                grid: { display: false },
+                                border: { display: false },
+                                ticks: { font: { weight: 'bold', size: 13 }, color: '#1D1D1F' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Gráfico Evasão
+            const evasionChartEl = document.getElementById('evasionChart');
+            if (evasionChartEl) {
+                const ctxEvasion = evasionChartEl.getContext('2d');
+                new Chart(ctxEvasion, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Ciências Básicas (Cálculo)', 'Falta de Prática (S/ PBL)', 'Financeiro', 'Outros'],
+                        datasets: [{
+                            data: [40, 25, 20, 15],
+                            backgroundColor: ['#FF3B30', '#FF9500', '#0047BB', '#AF52DE'],
+                            borderWidth: 2,
+                            borderColor: '#1D1D1F',
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        layout: { padding: 10 },
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                color: '#FFFFFF',
+                                font: { weight: 'bold', size: 15 },
+                                formatter: (value) => value + '%',
+                                textShadowBlur: 4,
+                                textShadowColor: 'rgba(0,0,0,0.6)'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. Gráfico Radar
+            const skillsRadarEl = document.getElementById('skillsRadar');
+            if (skillsRadarEl) {
+                const ctxRadar = skillsRadarEl.getContext('2d');
+                new Chart(ctxRadar, {
+                    type: 'radar',
+                    data: {
+                        labels: [
+                            'PBL / Prática', 
+                            'IA & Dados', 
+                            'ESG / Clima', 
+                            'Ciberfísica', 
+                            'Soft Skills',
+                            'Teoria Abstrata'
+                        ],
+                        datasets: [
+                            {
+                                label: 'Engenharia do Futuro (UniSENAI)',
+                                data: [95, 90, 85, 90, 85, 20],
+                                backgroundColor: 'rgba(0, 71, 187, 0.25)',
+                                borderColor: '#0047BB',
+                                pointBackgroundColor: '#FFFFFF',
+                                pointBorderColor: '#0047BB',
+                                borderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 6
+                            },
+                            {
+                                label: 'Ensino Tradicional',
+                                data: [30, 10, 20, 15, 40, 95],
+                                backgroundColor: 'rgba(134, 134, 139, 0.2)',
+                                borderColor: '#86868B',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#FFFFFF',
+                                pointBorderColor: '#86868B',
+                                pointRadius: 3,
+                                borderDash: [5, 5]
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: { display: false } // Desliga datalabels no radar
+                        },
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0, 0, 0, 0.08)' },
+                                grid: { color: 'rgba(0, 0, 0, 0.08)', circular: true },
+                                pointLabels: { color: '#1D1D1F', font: { size: 11, weight: '600' } },
+                                ticks: { display: false, max: 100, min: 0 }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
